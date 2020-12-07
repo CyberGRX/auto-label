@@ -61,6 +61,44 @@ export const getPullRequestAndLabels = (
   });
 };
 
+export const getPullRequestFiles = (
+  graphqlWithAuth: Graphql,
+  {
+    owner,
+    repo,
+    number,
+  }: {
+    owner: string;
+    repo: string;
+    number: number;
+  },
+) => {
+  const query = `query pullRequestFiles($owner: String!, $repo: String!, $number: Int!) {
+    repository(owner:$owner, name:$repo) {
+      pullRequest(number:$number) {
+        files(first: 100) {
+          nodes {
+            path
+          }
+        }
+      }
+    }
+    rateLimit {
+      limit
+      cost
+      remaining
+      resetAt
+    }
+  }`;
+
+  return graphqlWithAuth(query, {
+    owner,
+    repo,
+    number,
+    headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
+  });
+};
+
 export const addLabelsToLabelable = (
   graphqlWithAuth: Graphql,
   {

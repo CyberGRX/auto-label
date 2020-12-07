@@ -9,25 +9,24 @@ import Webhooks from '@octokit/webhooks';
 import ignore from 'ignore';
 
 import { logger, getLabelIds } from './util';
-import { Label, LabelEdge, LabelName } from './interface';
+import { Label, LabelEdge, LabelName, FileEdge } from './interface';
 import {
   addLabelsToLabelable,
   removeLabelsFromLabelable,
   getPullRequestAndLabels,
+  getPullRequestFiles,
 } from './query';
 
 const exec = util.promisify(require('child_process').exec);
 
 async function run() {
   try {
-    const rawPayload = JSON.stringify(github.context.payload, undefined, 2)
-    console.log(`The event payload: ${rawPayload}`);
-
     const token = process.env['GITHUB_TOKEN'];
     if (!token) {
       core.setFailed('GITHUB_TOKEN does not exist.');
       return;
     }
+
     const graphqlWithAuth = graphql.defaults({
       headers: { authorization: `token ${token}` },
     });
@@ -98,13 +97,34 @@ async function run() {
 
     logger.debug('currentLabelNames', Array.from(currentLabelNames));
 
-    const { headRefOid, baseRefOid } = result.repository.pullRequest;
+    const diffFiles: string[] = [];
+    try {
+      const requestedFiles = await getPullRequestFiles(graphqlWithAuth, {
+        owner,
+        repo,
+        number,
+      });
 
-    const { stdout } = await exec(
-      `git fetch && git merge-base --is-ancestor ${baseRefOid} ${headRefOid} && git diff --name-only ${baseRefOid} || git diff --name-only $(git merge-base ${baseRefOid} ${headRefOid})`,
-    );
+      logger.debug('requestedFiles', requestedFiles);
 
-    const diffFiles = stdout.trim().split('\n');
+      if (!requestedFiles) {
+        return core.setFailed(`requestedFiles was empty: ${requestedFiles}`);
+      }
+
+      requestedFiles.repository.pullRequest.files.edges.reduce(
+        (acc: string[], edge: FileEdge) => {
+          acc.push(edge.node.path);
+          return acc;
+        },
+        diffFiles,
+      );
+    } catch (error) {
+      error();
+      core.error(`Request failed: ${JSON.stringify(error.message)}`);
+      core.setFailed('getPullRequestFiles has failed.');
+    }
+
+    console.log(diffFiles);
 
     const newLabelNames = new Set(
       diffFiles.reduce((acc: LabelName[], file: string) => {
