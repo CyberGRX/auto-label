@@ -20,6 +20,9 @@ const exec = util.promisify(require('child_process').exec);
 
 async function run() {
   try {
+    const rawPayload = JSON.stringify(github.context.payload, undefined, 2)
+    console.log(`The event payload: ${rawPayload}`);
+
     const token = process.env['GITHUB_TOKEN'];
     if (!token) {
       core.setFailed('GITHUB_TOKEN does not exist.');
@@ -95,6 +98,7 @@ async function run() {
 
     logger.debug('currentLabelNames', Array.from(currentLabelNames));
 
+    payload.action.
     const { headRefOid, baseRefOid } = result.repository.pullRequest;
 
     const { stdout } = await exec(
