@@ -5,7 +5,7 @@ on:
     types: [opened, synchronize]
 
 jobs:
-  rename_pr_job:
+  auto_label_pr_job:
     runs-on: ubuntu-latest
     name: Auto label a PR
     steps:
@@ -13,7 +13,7 @@ jobs:
       # you must check out the repository
       - name: Checkout
         uses: actions/checkout@v2
-      - name: Rename PR
+      - name: Label PR
         uses: ./ # Uses an action in the root directory
         id: pr-auto-labeler
         env:

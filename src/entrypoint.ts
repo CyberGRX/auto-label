@@ -98,7 +98,6 @@ async function run() {
 
     logger.debug('currentLabelNames', Array.from(currentLabelNames));
 
-    payload.action.
     const { headRefOid, baseRefOid } = result.repository.pullRequest;
 
     const { stdout } = await exec(
