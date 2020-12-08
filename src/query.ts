@@ -4,7 +4,6 @@ import * as OctokitTypes from '@octokit/types';
 
 import { logger } from './util';
 import { Label, FileEdge } from './interface';
-import { diff } from '../dist';
 import { request } from 'http';
 
 type Graphql = (
@@ -86,6 +85,10 @@ export const getPullRequestFiles = async (
             node {
               path
             }
+          }
+          pageInfo {
+            hasNextPage
+            endCursor
           }
         }
       }
