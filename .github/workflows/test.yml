@@ -20,14 +20,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           rules: 
-            actions:
-              - ".github/"
-            frontend:
-              - "*.js"
-              - "*.css"
-              - "*.html"
-            backend:
-              - "app/"
-              - "*.rb"
-            ci:
-              - ".circleci"
+            actions: [".github/"]
+            frontend: ["*.js", "*.css", "*.html"]
+            backend: ["app/", "*.rb"]
+            ci: [".circleci"]
