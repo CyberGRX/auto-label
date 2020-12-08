@@ -1,6 +1,11 @@
-import { Label } from './interface';
+import * as core from '@actions/core';
 import { graphql } from '@octokit/graphql';
 import * as OctokitTypes from '@octokit/types';
+
+import { logger } from './util';
+import { Label, FileEdge } from './interface';
+import { diff } from '../dist';
+import { request } from 'http';
 
 type Graphql = (
   query: string,
@@ -61,7 +66,7 @@ export const getPullRequestAndLabels = (
   });
 };
 
-export const getPullRequestFiles = (
+export const getPullRequestFiles = async (
   graphqlWithAuth: Graphql,
   {
     owner,
@@ -73,10 +78,10 @@ export const getPullRequestFiles = (
     number: number;
   },
 ) => {
-  const query = `query pullRequestFiles($owner: String!, $repo: String!, $number: Int!) {
+  const query = `query pullRequestFiles($owner: String!, $repo: String!, $number: Int!, $endCursor: String!) {
     repository(owner:$owner, name:$repo) {
       pullRequest(number:$number) {
-        files(first: 100) {
+        files(first: 5, after:$endCursor) {
           edges {
             node {
               path
@@ -93,12 +98,48 @@ export const getPullRequestFiles = (
     }
   }`;
 
-  return graphqlWithAuth(query, {
-    owner,
-    repo,
-    number,
-    headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
-  });
+  const diffFiles: string[] = [];
+  let hasNextPage = true;
+  let endCursor = "";
+
+  while (hasNextPage) {
+  try {
+    const requestedFiles = await graphqlWithAuth(query, {
+      owner,
+      repo,
+      number,
+      endCursor,
+      headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
+    });
+
+    console.log(`Requested files: ${JSON.stringify(requestedFiles)}`)
+    //logger.debug('requestedFiles', requestedFiles);
+
+    if (!requestedFiles) {
+      return diffFiles;
+    }
+
+    requestedFiles.repository.pullRequest.files.edges.reduce(
+      (acc: string[], edge: FileEdge) => {
+        acc.push(edge.node.path);
+        return acc;
+      },
+      diffFiles,
+    );
+
+    hasNextPage = requestedFiles.repository.pullRequest.pageInfo.hasNextPage;
+    endCursor = requestedFiles.repository.pullRequest.pageInfo.endCursor;
+  } catch (error) {
+    if (typeof error === 'function') {
+      error();
+    }
+    core.error(`Request failed: ${JSON.stringify(error.message)}`);
+    return diffFiles;
+  }
+}
+
+
+
 };
 
 export const addLabelsToLabelable = (

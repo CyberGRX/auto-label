@@ -94,37 +94,17 @@ async function run() {
 
     logger.debug('currentLabelNames', Array.from(currentLabelNames));
 
-    const diffFiles: string[] = [];
-    try {
-      const requestedFiles = await getPullRequestFiles(graphqlWithAuth, {
+    const diffFiles = await getPullRequestFiles(graphqlWithAuth, {
         owner,
         repo,
         number,
       });
 
-      console.log(`Requested files: ${JSON.stringify(requestedFiles)}`)
-      //logger.debug('requestedFiles', requestedFiles);
-
-      if (!requestedFiles) {
-        return core.setFailed(`requestedFiles was empty: ${requestedFiles}`);
-      }
-
-      requestedFiles.repository.pullRequest.files.edges.reduce(
-        (acc: string[], edge: FileEdge) => {
-          acc.push(edge.node.path);
-          return acc;
-        },
-        diffFiles,
-      );
-    } catch (error) {
-      if (typeof error === 'function') {
-        error();
-      }
-      core.error(`Request failed: ${JSON.stringify(error.message)}`);
-      core.setFailed('getPullRequestFiles has failed.');
-    }
-
     console.log(diffFiles);
+
+    if (!diffFiles) {
+      return core.setFailed(`requestedFiles was empty: ${diffFiles}`);
+    }
 
     const newLabelNames = new Set(
       diffFiles.reduce((acc: LabelName[], file: string) => {
