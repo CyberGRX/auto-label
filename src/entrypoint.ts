@@ -95,10 +95,10 @@ async function run() {
     logger.debug('currentLabelNames', Array.from(currentLabelNames));
 
     const diffFiles = await getPullRequestFiles(graphqlWithAuth, {
-        owner,
-        repo,
-        number,
-      });
+      owner,
+      repo,
+      number,
+    });
 
     console.log(diffFiles);
 

@@ -4,7 +4,6 @@ import * as OctokitTypes from '@octokit/types';
 
 import { logger } from './util';
 import { Label, FileEdge } from './interface';
-import { request } from 'http';
 
 type Graphql = (
   query: string,
@@ -103,46 +102,42 @@ export const getPullRequestFiles = async (
 
   const diffFiles: string[] = [];
   let hasNextPage = true;
-  let endCursor = "";
+  let endCursor = '';
 
   while (hasNextPage) {
-  try {
-    const requestedFiles = await graphqlWithAuth(query, {
-      owner,
-      repo,
-      number,
-      endCursor,
-      headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
-    });
+    try {
+      const requestedFiles = await graphqlWithAuth(query, {
+        owner,
+        repo,
+        number,
+        endCursor,
+        headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
+      });
 
-    console.log(`Requested files: ${JSON.stringify(requestedFiles)}`)
-    //logger.debug('requestedFiles', requestedFiles);
+      console.log(`Requested files: ${JSON.stringify(requestedFiles)}`);
+      logger.debug('requestedFiles', requestedFiles);
 
-    if (!requestedFiles) {
-      return diffFiles;
-    }
+      if (!requestedFiles) {
+        return diffFiles;
+      }
 
-    requestedFiles.repository.pullRequest.files.edges.reduce(
-      (acc: string[], edge: FileEdge) => {
+      const files = requestedFiles.repository.pullRequest.files;
+
+      files.edges.reduce((acc: string[], edge: FileEdge) => {
         acc.push(edge.node.path);
         return acc;
-      },
-      diffFiles,
-    );
+      }, diffFiles);
 
-    hasNextPage = requestedFiles.repository.pullRequest.pageInfo.hasNextPage;
-    endCursor = requestedFiles.repository.pullRequest.pageInfo.endCursor;
-  } catch (error) {
-    if (typeof error === 'function') {
-      error();
+      hasNextPage = files.pageInfo.hasNextPage;
+      endCursor = files.pageInfo.endCursor;
+    } catch (error) {
+      if (typeof error === 'function') {
+        error();
+      }
+      core.error(`Request failed: ${JSON.stringify(error.message)}`);
+      return diffFiles;
     }
-    core.error(`Request failed: ${JSON.stringify(error.message)}`);
-    return diffFiles;
   }
-}
-
-
-
 };
 
 export const addLabelsToLabelable = (
