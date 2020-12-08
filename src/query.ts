@@ -128,16 +128,23 @@ export const getPullRequestFiles = async (
         return acc;
       }, diffFiles);
 
-      hasNextPage = files.pageInfo.hasNextPage;
+      // Set the endCursor so that the next fetch if there is one, grabs the next page
       endCursor = files.pageInfo.endCursor;
+
+      // Terminal conditions for pagination loop
+      if (!files.pageInfo.hasNextPage || diffFiles.length > 500) {
+        hasNextPage = false;
+      }
     } catch (error) {
       if (typeof error === 'function') {
         error();
       }
       core.error(`Request failed: ${JSON.stringify(error.message)}`);
-      return diffFiles;
     }
   }
+
+  // Return the accumulated list of files
+  return diffFiles;
 };
 
 export const addLabelsToLabelable = (
