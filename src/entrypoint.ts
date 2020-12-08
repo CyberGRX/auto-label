@@ -1,5 +1,3 @@
-import * as fs from 'fs';
-
 import * as core from '@actions/core';
 import * as github from '@actions/github';
 import { graphql } from '@octokit/graphql';
