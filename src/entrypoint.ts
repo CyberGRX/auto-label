@@ -102,7 +102,8 @@ async function run() {
         number,
       });
 
-      logger.debug('requestedFiles', requestedFiles);
+      console.log(`Requested files: ${JSON.stringify(requestedFiles)}`)
+      //logger.debug('requestedFiles', requestedFiles);
 
       if (!requestedFiles) {
         return core.setFailed(`requestedFiles was empty: ${requestedFiles}`);
