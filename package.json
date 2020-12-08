@@ -4,7 +4,7 @@
   "scripts": {
     "clean": "rm -rf dist",
     "typecheck": "tsc --noEmit",
-    "build": "ncc build src/entrypoint.ts -m",
+    "build": "ncc build src/entrypoint.ts",
     "build:watch": "node fuse --variant watch",
     "lint": "eslint --cache --ext .ts src",
     "lint:fix": "yarn lint --fix",
