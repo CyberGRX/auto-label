@@ -116,7 +116,9 @@ async function run() {
         diffFiles,
       );
     } catch (error) {
-      error();
+      if (typeof error === 'function') {
+        error();
+      }
       core.error(`Request failed: ${JSON.stringify(error.message)}`);
       core.setFailed('getPullRequestFiles has failed.');
     }
