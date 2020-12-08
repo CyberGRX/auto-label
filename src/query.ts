@@ -114,7 +114,6 @@ export const getPullRequestFiles = async (
         headers: { Accept: 'application/vnd.github.ocelot-preview+json' },
       });
 
-      console.log(`Requested files: ${JSON.stringify(requestedFiles)}`);
       logger.debug('requestedFiles', requestedFiles);
 
       if (!requestedFiles) {

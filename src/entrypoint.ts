@@ -100,8 +100,6 @@ async function run() {
       number,
     });
 
-    console.log(diffFiles);
-
     if (!diffFiles) {
       return core.setFailed(`requestedFiles was empty: ${diffFiles}`);
     }
