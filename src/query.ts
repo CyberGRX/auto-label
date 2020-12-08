@@ -77,8 +77,10 @@ export const getPullRequestFiles = (
     repository(owner:$owner, name:$repo) {
       pullRequest(number:$number) {
         files(first: 100) {
-          nodes {
-            path
+          edges {
+            node {
+              path
+            }
           }
         }
       }
