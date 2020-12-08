@@ -27,6 +27,7 @@ async function run() {
 
     const config = JSON.parse(core.getInput('rules'));
 
+    console.log(config);
     logger.debug('config', config);
     logger.debug('github.context.eventName', github.context.eventName);
 
