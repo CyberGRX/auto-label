@@ -28,8 +28,8 @@ async function run() {
       headers: { authorization: `token ${token}` },
     });
 
-    const configPath = path.join(__dirname, core.getInput('configPath'));
-
+    //const configPath = path.join(__dirname, core.getInput('configPath'));
+    const configPath = core.getInput('configPath');
     if (!fs.existsSync(configPath)) {
       core.setFailed(`configFile does not exist in ${configPath}.`);
     }
