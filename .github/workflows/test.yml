@@ -24,5 +24,6 @@ jobs:
               "actions": [".github/"],
               "frontend": ["*.css", "*.html", "*.js"],
               "backend": ["app/", "*.rb"],
-              "ci": [".circleci"]
+              "ci": [".circleci"],
+              "documentaion": ["*.md"]
             }
