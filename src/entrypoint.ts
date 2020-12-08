@@ -97,7 +97,7 @@ async function run() {
 
     const newLabelNames = new Set(
       diffFiles.reduce((acc: LabelName[], file: string) => {
-        Object.entries(config.rules).forEach(([label, pattern]) => {
+        Object.entries(config).forEach(([label, pattern]) => {
           if (
             ignore()
               .add(pattern as string)
