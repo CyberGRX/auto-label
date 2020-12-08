@@ -22,7 +22,7 @@ jobs:
           rules: >
             {
               "actions": [".github/"],
-              "frontend": ["*.js", "*.css", "*.html"],
+              "frontend": ["*.css", "*.html", "*.js"],
               "backend": ["app/", "*.rb"],
               "ci": [".circleci"]
             }
